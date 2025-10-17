@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Submission Platform - ERD</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            background-color: #f7f7f7;
+            margin: 0;
+            padding: 2em;
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        #erd-container {
+            width: 90vw;
+            height: 90vh;
+            margin: auto;
+        }
+        .mermaid svg {
+            width: 100%;
+            height: 100%;
+        }
+    </style>
+</head>
+<body>
+    <h1>Entity Relationship Diagram (ERD)</h1>
+    <div id="erd-container">
+    <pre class="mermaid">
+erDiagram
+    users {
+        bigint id PK "unsigned AUTO_INCREMENT"
+        varchar(255) name "NOT NULL"
+        varchar(255) email UK "NOT NULL"
+        varchar(255) password "NOT NULL"
+        enum role "('admin','staff') NOT NULL"
+        timestamp created_at "NULL"
+        timestamp updated_at "NULL"
+    }
+
+    partners {
+        bigint id PK "unsigned AUTO_INCREMENT"
+        varchar(150) name "NOT NULL"
+        timestamp created_at "NULL"
+        timestamp updated_at "NULL"
+    }
+
+    bulk_submissions {
+        bigint id PK "unsigned AUTO_INCREMENT"
+        bigint user_id FK "unsigned NOT NULL, IX: idx_bulk_user_id"
+        json payload "NULL"
+        enum status "('pending','processing','completed','failed') NOT NULL"
+        timestamp created_at "NULL"
+        timestamp updated_at "NULL"
+    }
+
+    applications {
+        bigint id PK "unsigned AUTO_INCREMENT"
+        bigint user_id FK "unsigned NOT NULL, IX: idx_app_user_id"
+        bigint bulk_id FK "unsigned NULL, IX: idx_app_bulk_id"
+        bigint partner_id FK "unsigned NOT NULL, IX: idx_app_partner_id"
+        varchar(150) applicant_name "NOT NULL"
+        varchar(150) applicant_email "NOT NULL"
+        enum status "('new','verified','rejected','approved') NOT NULL, IX: idx_app_status"
+        text remarks "NULL"
+        timestamp created_at "NULL"
+        timestamp updated_at "NULL"
+    }
+
+    users ||--o{ bulk_submissions : "submits"
+    bulk_submissions ||--o{ applications : "creates"
+    partners ||--o{ applications : "is for"
+    users ||--o{ applications : "owns"
+
+    </pre>
+    </div>
+    <script type="module">
+        import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+        mermaid.initialize({ startOnLoad: true });
+    </script>
+</body>
+</html>
